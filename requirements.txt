@@ -1,0 +1,6 @@
+opencv-python-headless==4.5.5.64
+numpy>=1.21.2,<2.0.0
+matplotlib>=3.7.0
+jupyter>=1.0.0
+notebook>=7.0.0
+Pillow>=10.0.0
