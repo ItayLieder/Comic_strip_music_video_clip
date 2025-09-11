@@ -30,8 +30,8 @@ class MarginCropper:
     def detect_margins_from_reference(
         self, 
         reference_path: str,
-        black_threshold: int = 30,
-        min_black_ratio: float = 0.95
+        black_threshold: int = 50,
+        min_black_ratio: float = 0.85
     ) -> Tuple[int, int, int, int]:
         """
         Detect black margins from a reference image.
@@ -105,17 +105,18 @@ class MarginCropper:
         print(f"Original detected margins from reference image ({width}x{height}):")
         print(f"  Left: {detected_left}px, Right: {detected_right}px, Top: {detected_top}px, Bottom: {detected_bottom}px")
         
-        # Make all margins equal to the smallest horizontal margin and reduce vertical margins significantly
-        target_margin = min(detected_left, detected_right) * 0.8  # Reduce horizontal margins by 20%
+        # Only crop horizontal margins (left/right black bars)
+        # NEVER crop vertical margins - preserve full height
+        self.left_margin = detected_left
+        self.right_margin = width - detected_right
         
-        # Apply the same margin to all sides
-        self.left_margin = int(target_margin)
-        self.right_margin = width - int(target_margin)
-        self.top_margin = int(target_margin)
-        self.bottom_margin = height - int(target_margin)
+        # Never crop top/bottom - preserve full vertical content
+        self.top_margin = 0
+        self.bottom_margin = height
         
-        print(f"Adjusted margins (equalized and reduced):")
-        print(f"  All margins set to: {int(target_margin)}px")
+        print(f"Adjusted margins (focus on horizontal black bars):")
+        print(f"  Left: {self.left_margin}px, Right crop at: {self.right_margin}px")
+        print(f"  Top: {self.top_margin}px, Bottom crop at: {self.bottom_margin}px")
         print(f"  Content area: [{self.left_margin}:{self.right_margin}, {self.top_margin}:{self.bottom_margin}]")
         
         return (self.left_margin, self.right_margin, self.top_margin, self.bottom_margin)
